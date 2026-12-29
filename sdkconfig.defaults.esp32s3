@@ -1,0 +1,8 @@
+# Added on top of sdkconfig.defaults by `idf.py set-target esp32s3`.
+# 16 MB flash with its own partition table. PSRAM is not used.
+CONFIG_ATS_BOARD_S3_PRODUCTION=y
+CONFIG_ESPTOOLPY_FLASHSIZE_4MB=n
+CONFIG_ESPTOOLPY_FLASHSIZE_16MB=y
+CONFIG_ESPTOOLPY_FLASHSIZE="16MB"
+CONFIG_PARTITION_TABLE_CUSTOM_FILENAME="partitions_s3.csv"
+CONFIG_PARTITION_TABLE_FILENAME="partitions_s3.csv"

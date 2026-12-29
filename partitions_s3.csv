@@ -1,0 +1,20 @@
+# Partition table for 16 MB flash (Waveshare ESP32-S3-ETH), selected by
+# sdkconfig.defaults.esp32s3. Check your module with `esptool flash-id`.
+#
+# The first 60 KB is identical to partitions.csv. `coredump`, `www` and
+# `appdata` are reservations: nothing uses them yet. The `encrypted` flags
+# do nothing unless flash encryption is enabled.
+#
+# OTA cannot change this table. Changing it needs a USB flash, and moving
+# `nvs` erases the device's settings.
+#
+# Name,            Type, SubType, Offset,    Size,      Flags
+nvs,               data, nvs,     0x11000,   0xA000,
+otadata,           data, ota,     0x1B000,   0x2000,
+phy_init,          data, phy,     0x1D000,   0x1000,
+esp_secure_cert,   0x3F, ,        0x1E000,   0x2000,
+ota_0,             app,  ota_0,   0x20000,   0x300000,
+ota_1,             app,  ota_1,   0x320000,  0x300000,
+coredump,          data, coredump, 0x620000, 0x10000,   encrypted
+www,               data, spiffs,  0x630000,  0x200000,
+appdata,           data, fat,     0x830000,  0x7D0000,  encrypted

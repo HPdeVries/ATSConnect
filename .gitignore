@@ -1,0 +1,24 @@
+build/
+sdkconfig
+sdkconfig.old
+managed_components/
+dependencies.lock
+*.bin
+.DS_Store
+__pycache__/
+
+# Private signing key. Back it up elsewhere.
+keys/*.pem
+
+# Real WiFi, panel and MQTT credentials.
+tools/dev_nvs.csv*
+!tools/dev_nvs.csv.example
+
+# Your own zone-name word list (docs/ZONE_NAMES.md).
+main/panel/ats_words_local.inc
+
+# Host test binaries
+test/host/test_*
+!test/host/test_*.c
+!test/host/test_*.inc
+test/host/*.dSYM/

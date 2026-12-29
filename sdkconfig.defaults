@@ -1,0 +1,42 @@
+# Console on native USB, which leaves UART1 free for the panel.
+CONFIG_ESP_CONSOLE_USB_SERIAL_JTAG=y
+CONFIG_ESP_CONSOLE_SECONDARY_NONE=y
+
+# Allows raising one tag to DEBUG at runtime; the default level stays INFO.
+CONFIG_LOG_MAXIMUM_LEVEL_DEBUG=y
+
+# 4 MB is the C3. sdkconfig.defaults.esp32s3 overrides size and table.
+CONFIG_ESPTOOLPY_FLASHSIZE_4MB=y
+CONFIG_ESPTOOLPY_FLASHSIZE="4MB"
+
+# 64 KB for the bootloader; partitions.csv starts at 0x11000 to match.
+CONFIG_PARTITION_TABLE_OFFSET=0x10000
+CONFIG_PARTITION_TABLE_CUSTOM=y
+CONFIG_PARTITION_TABLE_CUSTOM_FILENAME="partitions.csv"
+CONFIG_PARTITION_TABLE_FILENAME="partitions.csv"
+
+# A new image that fails to boot is replaced by the previous one.
+CONFIG_BOOTLOADER_APP_ROLLBACK_ENABLE=y
+
+# Images are signed at build time and checked on web upload. This is not
+# Secure Boot: no eFuses are burned and USB flashing stays unrestricted.
+# Create the key once with tools/gen_signing_key.sh; see
+# docs/FIRMWARE_UPDATES.md.
+CONFIG_SECURE_SIGNED_APPS_NO_SECURE_BOOT=y
+CONFIG_SECURE_SIGNED_APPS_RSA_SCHEME=y
+CONFIG_SECURE_SIGNED_ON_UPDATE_NO_SECURE_BOOT=y
+CONFIG_SECURE_BOOT_SIGNING_KEY="keys/signing_key.pem"
+
+# The default of 10 runs out when httpd, MQTT, SNTP and mDNS start together.
+CONFIG_LWIP_MAX_SOCKETS=16
+
+CONFIG_ATS_DEV_DIAGNOSTICS=n
+
+# Needed for servers whose certificate chain ends in a cross-signed root
+# (Cloudflare with GTS Root R4, for example). Used by notification webhooks
+# and MQTT over TLS.
+CONFIG_MBEDTLS_CERTIFICATE_BUNDLE_CROSS_SIGNED_VERIFY=y
+
+# Leave off: it asks for a 16 KB contiguous block on every record read, which
+# fails on a fragmented heap without PSRAM.
+CONFIG_MBEDTLS_DYNAMIC_BUFFER=n

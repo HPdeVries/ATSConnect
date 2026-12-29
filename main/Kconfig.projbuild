@@ -1,0 +1,79 @@
+menu "ATS Connect"
+
+    choice ATS_BOARD
+        prompt "Target board"
+        default ATS_BOARD_C3_PROTOTYPE
+        help
+            Selects the pin map in board_config.h. Each option is tied to its
+            chip, so `idf.py set-target` picks the right one by itself.
+
+        config ATS_BOARD_C3_PROTOTYPE
+            bool "ESP32-C3 (WiFi) + external RS232 transceiver"
+            depends on IDF_TARGET_ESP32C3
+
+        config ATS_BOARD_S3_PRODUCTION
+            bool "Waveshare ESP32-S3-ETH (Ethernet + WiFi) + external RS232 transceiver"
+            depends on IDF_TARGET_ESP32S3
+    endchoice
+
+    config ATS_ENABLE_CONTROL
+        bool "Compile in panel control (arm/disarm, bypass)"
+        default y
+        help
+            Two independent gates must both pass before a command reaches the
+            panel. This is the build-time one: when off, the code that writes
+            to the panel is compiled out and the binary cannot arm, disarm or
+            bypass whatever its settings say.
+
+            The runtime gate is the Control settings page, off by default.
+
+    config ATS_LOG_SLOTS
+        int "Live log viewer: ring buffer slot count (N)"
+        default 96
+        help
+            Each slot holds one log line; the ring
+            drops the oldest slot once full. Raise this on a board with more
+            RAM for a longer diagnostics scrollback -- N * ATS_LOG_LINE_MAX
+            bytes of static RAM either way (log_buffer.c).
+
+    config ATS_LOG_LINE_MAX
+        int "Live log viewer: max bytes per line (L, including NUL)"
+        default 160
+        help
+            A source line longer than this is
+            truncated with a trailing "...".
+
+    config ATS_DEV_DIAGNOSTICS
+        bool "Compile in frame-level protocol diagnostics (developer builds only)"
+        default n
+        help
+            Compiles in the raw RX/TX frame dump, the CRC-error byte dump and
+            log lines that show raw status, type and DATA bytes. Off by
+            default because those bytes can contain secrets: the login frame
+            and the panel's own settings record both carry the panel
+            password. Use it for protocol work and never post such a log
+            without reading it first.
+
+    config ATS_DEV_FRAME_HEX
+        bool "Raise ats_uart to DEBUG, dumping every RX/TX frame as hex"
+        depends on ATS_DEV_DIAGNOSTICS
+        default n
+        help
+            Splits the frame hex dump off from the rest of
+            ATS_DEV_DIAGNOSTICS. The dump lines themselves are compiled in
+            by ATS_DEV_DIAGNOSTICS, but they sit at DEBUG and the runtime
+            default level is INFO, so they only actually appear once
+            something raises the ats_uart tag -- which is what this option
+            does (main.c's esp_log_level_set call).
+
+            Keep it OFF for any bench experiment whose evidence is a log
+            line rather than a frame. The live web log ring is
+            CONFIG_ATS_LOG_SLOTS entries (96 by default), and a
+            4800-baud session with a 10 s keepalive fills that with hex in
+            seconds -- the INFO line you were trying to read is evicted
+            before you can copy it.
+
+            Turn it ON for framing/CRC work, where the bytes ARE the
+            evidence, and read the serial console rather than /logs.
+
+endmenu
