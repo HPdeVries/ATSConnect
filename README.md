@@ -31,6 +31,20 @@ Tried on real ATS2001, ATS3001 and ATS4001 panels, firmware 0407 and 0409. Up
 to 128 zones and 16 areas. Other ATS Classic models may work. The newer
 **Advisor Advanced** panels use a different protocol and will not work.
 
+## ATS Connect or ATS Gateway?
+
+[ATS Gateway](https://github.com/HPdeVries/ATSGateway) is a sister project for
+the same panels.
+
+| | ATS Connect | ATS Gateway |
+|---|---|---|
+| Connects to | RS232 computer port | RS485 keypad bus |
+| Acts as | A computer | A keypad |
+| Sees | Zones, areas, alarms, events | Areas, alarm, display text |
+| Needs in the panel | The computer port and its password | A free keypad (RAS) address |
+
+Want the keypad's display text, or to send keys? Use ATS Gateway.
+
 ## Getting started
 
 1. [Wire the board to the panel](docs/HARDWARE.md).
